@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#171815" />
+    <meta name="description" content="Kleurengids voor de DecoTime 300 alcoholmarkers" />
+    <title>DecoTime Kleurboek</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Hoofdnavigatie">
+        <button class="brand" data-view="palettes" aria-label="Ga naar paletten">
+          <span class="brand-mark">DT</span>
+          <span class="brand-name">Kleurboek</span>
+        </button>
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="palettes"><span data-icon>◫</span><span data-i18n="palettes">Paletten</span></button>
+          <button class="nav-item" data-view="markers"><span data-icon>●</span><span data-i18n="markers">Alle kleuren</span></button>
+          <button class="nav-item" data-view="guides"><span data-icon>✦</span><span data-i18n="guides">Stijlgidsen</span></button>
+          <button class="nav-item" data-view="cards"><span data-icon>▦</span><span data-i18n="cards">Kleurkaarten</span></button>
+          <button class="nav-item" data-view="favorites"><span data-icon>♡</span><span data-i18n="favorites">Favorieten</span></button>
+        </nav>
+        <div class="sidebar-tools">
+          <button id="themeButton" class="tool-button" aria-label="Donkere weergave">◐</button>
+          <button id="languageButton" class="language-button" aria-label="Change language">EN</button>
+        </div>
+      </aside>
+
+      <main id="main" class="main">
+        <header class="topbar">
+          <button class="mobile-brand" data-view="palettes"><span class="brand-mark">DT</span></button>
+          <label class="search">
+            <span aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" autocomplete="off" data-i18n-placeholder="search" placeholder="Zoek nummer, naam of kleur…" />
+          </label>
+          <div class="topbar-actions">
+            <button id="themeButtonMobile" class="icon-button" aria-label="Donkere weergave">◐</button>
+            <button id="languageButtonMobile" class="language-button" aria-label="Change language">EN</button>
+          </div>
+        </header>
+
+        <div id="content" class="content" tabindex="-1"></div>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Mobiele navigatie">
+        <button class="bottom-item active" data-view="palettes"><span>◫</span><small data-i18n="palettes">Paletten</small></button>
+        <button class="bottom-item" data-view="markers"><span>●</span><small data-i18n="markers">Kleuren</small></button>
+        <button class="bottom-item" data-view="guides"><span>✦</span><small data-i18n="guides">Gidsen</small></button>
+        <button class="bottom-item" data-view="cards"><span>▦</span><small data-i18n="cards">Kaarten</small></button>
+        <button class="bottom-item" data-view="favorites"><span>♡</span><small data-i18n="favorites">Favorieten</small></button>
+      </nav>
+    </div>
+
+    <dialog id="markerDialog">
+      <div id="markerDialogContent"></div>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>

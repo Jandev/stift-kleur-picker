@@ -1,0 +1,11 @@
+{
+  "name": "DecoTime Kleurboek",
+  "short_name": "Kleurboek",
+  "description": "Paletten, kleurgidsen en kleurkaarten voor DecoTime 300",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f3ef",
+  "theme_color": "#171815",
+  "icons": []
+}
