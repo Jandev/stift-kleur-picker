@@ -54,27 +54,35 @@
       groups: [["greens"], ["browns"]] },
     { words: ["strand", "kust", "beach", "coast"],
       groups: [["blues", "cyans"], ["yellows", "browns"]] },
+    { words: ["stromend water", "rivier", "beek", "flowing water", "river", "stream"],
+      groups: [["blues", "cyans"], ["light", "whites"]] },
     { words: ["landschap", "landschappen", "landscape", "landscapes"],
       groups: [["greens"], ["blues", "cyans"]] }
   ];
 
-  function subjectFor(query) {
+  function subjectsFor(query) {
     const term = query.toLowerCase().trim();
-    return subjects.find(subject => subject.words.includes(term));
+    if (!term) return [];
+    return subjects.filter(subject => subject.words.some(word => word.startsWith(term)));
+  }
+
+  function subjectFor(query) {
+    return subjectsFor(query)[0];
   }
 
   function paletteScore(palette, query) {
-    const subject = subjectFor(query);
-    if (!subject) {
-      const text = `${palette.title} ${palette.category}`.toLowerCase();
-      return !query || text.includes(query.toLowerCase()) ||
-        palette.markers.some(marker => matches(marker, query)) ? 1 : 0;
+    const matchingSubjects = subjectsFor(query);
+    const term = query.toLowerCase().trim();
+    const text = `${palette.title} ${palette.category}`.toLowerCase();
+    let score = !term || text.includes(term) ||
+      palette.markers.some(marker => matches(marker, query)) ? 1 : 0;
+    for (const subject of matchingSubjects) {
+      const groups = subject.groups.map(group => palette.markers.filter(marker =>
+        group.some(tag => tags(marker).has(tag))));
+      const hasDistinctMarkers = groups[0].some(first => groups[1].some(second => first.code !== second.code));
+      if (hasDistinctMarkers) score = Math.max(score, groups[0].length + groups[1].length);
     }
-    const groups = subject.groups.map(group => palette.markers.filter(marker =>
-      group.some(tag => tags(marker).has(tag))));
-    const hasDistinctMarkers = groups[0].some(first => groups[1].some(second => first.code !== second.code));
-    if (!hasDistinctMarkers) return 0;
-    return groups[0].length + groups[1].length;
+    return score;
   }
 
   const api = { tags, matches, aliases, subjectFor, paletteScore };

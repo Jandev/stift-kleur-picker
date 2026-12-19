@@ -60,3 +60,50 @@ test("subject suggestions require distinct markers for each relevant color group
   assert.ok(paletteScore(beach, "strand"));
   assert.equal(paletteScore(beach, "landschap"), 0);
 });
+
+test("partial subject searches find suggestions while typing", () => {
+  const tree = { title: "Test", category: "test", markers: [marker("47"), marker("92")] };
+  const beach = { title: "Test", category: "test", markers: [marker("70"), marker("35")] };
+  for (const term of ["denneb", " DENNENB ", "pine t"]) {
+    assert.ok(subjectFor(term), term);
+    assert.ok(paletteScore(tree, term), term);
+  }
+  assert.ok(paletteScore(beach, "str"));
+  assert.ok(paletteScore(beach, "s"));
+  assert.ok(paletteScore(tree, "s"));
+  assert.equal(subjectFor(""), undefined);
+  assert.equal(subjectFor("nenboom"), undefined);
+  assert.equal(paletteScore(beach, "dennenboom"), 0);
+});
+
+test("partial subject searches retain ordinary palette matches", () => {
+  const palette = { title: "Pastel", category: "test", markers: [marker("120")] };
+  assert.ok(subjectFor("p"));
+  assert.ok(paletteScore(palette, "p"));
+  assert.ok(paletteScore(palette, "past"));
+  assert.ok(paletteScore(palette, "zwa"));
+});
+
+test("partial searches include results for every matching full subject", () => {
+  const palettes = [
+    { title: "Test", category: "test", markers: [marker("47"), marker("92")] },
+    { title: "Test", category: "test", markers: [marker("70"), marker("35")] },
+    { title: "Test", category: "test", markers: [marker("70"), marker("109")] },
+    { title: "Test", category: "test", markers: [marker("120"), marker("145")] }
+  ];
+  for (const [prefix, full] of [
+    ["denne", "dennenboom"],
+    ["str", "strand"],
+    ["str", "stromend water"],
+    ["stro", "stromend water"],
+    ["flow", "flowing water"]
+  ]) {
+    const fullMatches = palettes.filter(palette => paletteScore(palette, full));
+    assert.ok(fullMatches.length, full);
+    for (const palette of fullMatches) {
+      assert.ok(paletteScore(palette, prefix), `${prefix} must include ${full}`);
+    }
+  }
+  assert.equal(paletteScore(palettes[2], "strand"), 0);
+  assert.ok(paletteScore(palettes[2], "stromend water"));
+});

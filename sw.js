@@ -1,4 +1,4 @@
-const CACHE = "decotime-v2";
+const CACHE = "decotime-v4";
 const ASSETS = ["./", "./index.html", "./styles.css", "./color-search.js", "./app.js", "./manifest.webmanifest", "./markers.json", "./favicon.svg"];
 
 self.addEventListener("install", event => {
