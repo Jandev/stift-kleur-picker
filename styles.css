@@ -109,6 +109,11 @@ a { color: inherit; }
 .guide-card .steps { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .guide-card .steps li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; color: var(--muted); }
 .step-number { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); color: var(--ink); }
+.copy-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.copy-row input { min-width: 0; flex: 1 1 200px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+.connection-diagram { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 20px 0 10px; }
+.connection-diagram span { padding: 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; font-weight: 700; }
+.connection-diagram b { color: var(--muted); }
 
 .card-list { display: grid; gap: 14px; }
 .color-card {
@@ -154,7 +159,7 @@ body.dark {
   #themeButtonMobile { display: none; }
   .content { padding: 24px 14px 34px; }
   .bottom-nav {
-    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; z-index: 30;
+    display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; z-index: 30;
     left: 0; right: 0; bottom: 0; height: calc(72px + env(safe-area-inset-bottom));
     padding: 7px 6px env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line);
   }

@@ -1,0 +1,4 @@
+.azure/
+api/node_modules/
+api/generated/
+site/

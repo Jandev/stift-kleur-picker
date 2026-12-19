@@ -1,5 +1,5 @@
-const CACHE = "decotime-v2";
-const ASSETS = ["./", "./index.html", "./styles.css", "./color-search.js", "./app.js", "./manifest.webmanifest", "./markers.json", "./favicon.svg"];
+const CACHE = "decotime-v3";
+const ASSETS = ["./", "./index.html", "./styles.css", "./color-search.js", "./palette-data.js", "./app.js", "./manifest.webmanifest", "./markers.json", "./favicon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
@@ -12,10 +12,17 @@ self.addEventListener("activate", event => {
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (event.request.method !== "GET" || url.origin !== self.location.origin ||
+      url.pathname.startsWith(new URL("./api/", self.registration.scope).pathname)) return;
   event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-    const copy = response.clone();
-    caches.open(CACHE).then(cache => cache.put(event.request, copy));
+    if (response.ok) {
+      const copy = response.clone();
+      caches.open(CACHE).then(cache => cache.put(event.request, copy));
+    }
     return response;
-  }).catch(() => caches.match("./index.html"))));
+  }).catch(error => {
+    if (event.request.mode === "navigate") return caches.match("./index.html");
+    throw error;
+  })));
 });

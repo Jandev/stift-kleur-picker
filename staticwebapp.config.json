@@ -1,8 +1,9 @@
 {
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/markers.json", "/styles.css", "/color-search.js", "/app.js", "/sw.js", "/manifest.webmanifest", "/assets/*"]
+    "exclude": ["/api/*", "/markers.json", "/styles.css", "/color-search.js", "/palette-data.js", "/app.js", "/sw.js", "/manifest.webmanifest", "/assets/*"]
   },
+  "platform": { "apiRuntime": "node:22" },
   "globalHeaders": {
     "Cache-Control": "no-cache"
   }

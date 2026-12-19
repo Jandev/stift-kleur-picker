@@ -17,7 +17,9 @@ const i18n = {
     palettesLabel: "Paletten", changeOwned: "Markeer als in bezit", changeNotOwned: "Markeer als niet in bezit",
     digitalHint: "Schermkleuren zijn indicatief; test de echte inkt op papier.",
     paletteSearchHint: "Zoek op een kleur of tint, of probeer ‘dennenboom’, ‘strand’ of ‘landschap’.",
-    subjectHint: "Suggesties op basis van aanwezige kleuren, niet handmatig op onderwerp samengesteld."
+    subjectHint: "Suggesties op basis van aanwezige kleuren, niet handmatig op onderwerp samengesteld.",
+    connect: "AI-koppeling", connectTitle: "Koppel met ChatGPT", copy: "Kopieer URL",
+    copied: "Gekopieerd", copyFailed: "Kopiëren is niet gelukt. Selecteer de URL en kopieer deze zelf."
   },
   en: {
     palettes: "Palettes", markers: "All colors", guides: "Style guides", cards: "Color cards",
@@ -37,18 +39,11 @@ const i18n = {
     palettesLabel: "Palettes", changeOwned: "Mark as owned", changeNotOwned: "Mark as not owned",
     digitalHint: "Screen colors are approximate; test the actual ink on paper.",
     paletteSearchHint: "Search for a color or shade, or try ‘pine tree’, ‘beach’ or ‘landscape’.",
-    subjectHint: "Suggestions are based on included colors, not hand-curated for the subject."
+    subjectHint: "Suggestions are based on included colors, not hand-curated for the subject.",
+    connect: "AI connection", connectTitle: "Connect to ChatGPT", copy: "Copy URL",
+    copied: "Copied", copyFailed: "Could not copy. Select and copy the URL manually."
   }
 };
-
-const paletteCategories = [
-  ["pastel", "Pastel", 20], ["cozy", "Cozy & warm", 20], ["vintage", "Vintage & retro", 20],
-  ["nature", "Natuur & botanisch", 20], ["dark", "Donker & sfeervol", 20],
-  ["joyful", "Vrolijk & kleurrijk", 20], ["spring", "Lente", 10], ["summer", "Zomer", 10],
-  ["autumn", "Herfst", 10], ["winter", "Winter & kerst", 10], ["skin", "Huidtinten", 20],
-  ["hair", "Haarkleuren", 20], ["animals", "Dieren & vachten", 30],
-  ["materials", "Materialen", 20]
-];
 
 const familyLabels = {
   nl: { reds:"Rood", oranges:"Oranje", yellows:"Geel", greens:"Groen", cyans:"Cyaan",
@@ -83,52 +78,6 @@ function luminance(hex) {
   return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
 }
 function textOn(hex) { return luminance(hex) > .55 ? "light" : ""; }
-
-function seedMarkers(category, index) {
-  const familyMap = {
-    pastel:["pinks","purples","blues","greens"], cozy:["oranges","yellows","reds","neutrals"],
-    vintage:["pinks","purples","browns","greens","neutrals"], nature:["greens","cyans","yellows","browns"],
-    dark:["purples","blues","reds","neutrals"], joyful:["reds","oranges","yellows","greens","pinks","blues"],
-    spring:["pinks","greens","yellows","purples"], summer:["blues","cyans","yellows","oranges"],
-    autumn:["oranges","yellows","reds","neutrals"], winter:["blues","purples","neutrals","cyans"],
-    skin:["oranges","reds","pinks","neutrals","yellows"], hair:["oranges","reds","yellows","neutrals","purples"],
-    animals:["neutrals","browns","oranges","greens","blues"], materials:["neutrals","oranges","yellows","blues","greens"]
-  };
-  if (category === "nature") return [];
-  const allowed = familyMap[category] || ["reds","oranges","yellows","greens","blues","purples","pinks","neutrals"];
-  let pool = markers.filter(m => allowed.includes(m.family));
-  if (!pool.length) pool = markers;
-  const start = (index * 37 + category.length * 11) % pool.length;
-  return [0,1,2].map((_, n) => pool[(start + n * 29 + index) % pool.length]);
-}
-
-function makePalettes() {
-  const out = [];
-  paletteCategories.forEach(([key, name, count]) => {
-    for (let i = 0; i < count; i++) {
-      let selected = seedMarkers(key, i);
-      if (key === "nature" || key === "vintage" || key === "animals" || key === "materials") {
-        const pools = {
-          nature:["greens","cyans","yellows","neutrals"], vintage:["pinks","purples","oranges","neutrals"],
-          animals:["neutrals","oranges","reds","greens"], materials:["neutrals","oranges","blues","greens"]
-        };
-        selected = pools[key].map((family, n) => {
-          const p = markers.filter(m => m.family === family);
-          return p[(i * 13 + n * 41) % p.length];
-        });
-      }
-      if (selected.some(Boolean)) {
-        const unique = [...new Map(selected.filter(Boolean).map(m => [m.code, m])).values()].slice(0, 4);
-        if (unique.length < 3) unique.push(...markers.slice(i * 7, i * 7 + 3 - unique.length));
-        out.push({
-          id: `${key}-${i + 1}`, category:key, title:`${name} ${i + 1}`,
-          markers:[...new Map(unique.map(m => [m.code,m])).values()]
-        });
-      }
-    }
-  });
-  return out;
-}
 
 function applyLanguage() {
   document.documentElement.lang = language;
@@ -237,12 +186,48 @@ function renderCards() {
       `<div class="empty"><h2>${t("noMatches")}</h2><p>${t("noMatchesText")}</p></div>`);
 }
 
+function renderConnect() {
+  const url = `${location.origin}/api/mcp`;
+  const nl = language === "nl";
+  const steps = nl ? [
+    'Open <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">ChatGPT Plugins ↗</a> in je browser. De optie voor eigen MCP-servers is niet voor elk account beschikbaar.',
+    'Kies <strong>+</strong> en daarna <strong>Add custom MCP server</strong>. Geef de koppeling een naam, bijvoorbeeld “DecoTime Kleurboek”.',
+    'Plak de server-URL hierboven bij <strong>Server URL</strong> en kies <strong>No authentication</strong>.',
+    'Lees de waarschuwing van ChatGPT, bevestig deze als je akkoord bent en kies <strong>Create as a plugin</strong>. Controleer de gevonden tools en installeer de plugin.',
+    'Typ in een gesprek <strong>@</strong>, selecteer de plugin en vraag bijvoorbeeld: “Gebruik DecoTime Kleurboek en kies een palet voor een mistig bos.”'
+  ] : [
+    'Open <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">ChatGPT Plugins ↗</a> in your browser. Custom MCP servers are not available on every account.',
+    'Select <strong>+</strong>, then <strong>Add custom MCP server</strong>. Give the connection a name, such as “DecoTime Kleurboek”.',
+    'Paste the server URL above into <strong>Server URL</strong> and choose <strong>No authentication</strong>.',
+    'Read ChatGPT’s warning, acknowledge it if you agree, and select <strong>Create as a plugin</strong>. Review the discovered tools and install the plugin.',
+    'In a conversation, type <strong>@</strong>, select the plugin and ask for example: “Use DecoTime Kleurboek to choose a palette for a misty forest.”'
+  ];
+  content.innerHTML = `<div class="page-heading"><div><h1>${t("connectTitle")}</h1><p>${nl ? "Gebruik je kleurengids in een AI-gesprek." : "Use your color guide in an AI conversation."}</p></div></div>
+    <div class="guide-grid">
+      <section class="guide-card connection-card">
+        <h2>${nl ? "Server-URL" : "Server URL"}</h2>
+        <p>${nl ? "Gebruik deze URL bij het toevoegen van de koppeling." : "Use this URL when adding the connection."}</p>
+        <div class="copy-row"><input id="mcp-url" readonly value="${url}" aria-label="MCP URL"><button class="chip" data-copy-url>${t("copy")}</button></div>
+        <p id="copy-status" role="status"></p>
+        <div class="connection-diagram" aria-label="${nl ? "Schematische weergave" : "Schematic illustration"}"><span>ChatGPT</span><b>→</b><span>MCP</span><b>→</b><span>DecoTime</span></div>
+        <p>${nl ? "Schematische weergave, geen screenshot." : "Schematic illustration, not a screenshot."}</p>
+      </section>
+      <section class="guide-card">
+        <h2>${nl ? "Zo voeg je de koppeling toe" : "How to add the connection"}</h2>
+        <ol class="steps">${steps.map((step, i) => `<li><span class="step-number">${i + 1}</span><span>${step}</span></li>`).join("")}</ol>
+      </section>
+    </div>
+    <p class="hint">${nl ? "De menu's kunnen veranderen of per abonnement en werkruimte verschillen. Deze alleen-lezen server is openbaar en heeft geen toegang tot je lokale favorieten. Wat je met de plugin deelt, kan naar de server worden gestuurd. Een internetverbinding is nodig. De AI maakt een subjectieve keuze uit automatisch samengestelde paletten; kleurwaarden zijn indicatief." : "Menus may change or differ by plan and workspace. This read-only server is public and cannot access your local favorites. Information you share with the plugin may be sent to the server. An internet connection is required. AI makes subjective selections from automatically generated palettes; color values are approximate."}</p>
+    <p><a href="https://developers.openai.com/api/docs/guides/custom-mcp-server" target="_blank" rel="noopener noreferrer">${nl ? "Officiële instructies van OpenAI" : "Official OpenAI instructions"} ↗</a></p>`;
+}
+
 function render() {
   applyLanguage();
   if (view === "palettes" || view === "favorites") renderPalettes();
   if (view === "markers") renderMarkers();
   if (view === "guides") renderGuides();
   if (view === "cards") renderCards();
+  if (view === "connect") renderConnect();
 }
 
 function openMarker(code) {
@@ -270,6 +255,14 @@ function colorDistance(a,b) {
 }
 
 document.addEventListener("click", event => {
+  if (event.target.closest("[data-copy-url]")) {
+    const field = document.getElementById("mcp-url");
+    const status = document.getElementById("copy-status");
+    if (!navigator.clipboard) { status.textContent = t("copyFailed"); return; }
+    navigator.clipboard.writeText(field.value).then(() => { status.textContent = t("copied"); })
+      .catch(() => { status.textContent = t("copyFailed"); });
+    return;
+  }
   const viewButton = event.target.closest("[data-view]");
   if (viewButton) { setView(viewButton.dataset.view); return; }
   const familyButton = event.target.closest("[data-family]");
@@ -347,7 +340,7 @@ if (localStorage.getItem("theme") === "dark") document.body.classList.add("dark"
 
 fetch("markers.json").then(r => r.json()).then(data => {
   markers = data;
-  palettes = makePalettes();
+  palettes = paletteData.makePalettes(markers);
   render();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
 }).catch(() => {
