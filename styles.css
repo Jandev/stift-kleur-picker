@@ -68,6 +68,8 @@ button { cursor: pointer; }
 .page-heading h1 { margin: 0; font-size: clamp(28px, 4vw, 46px); letter-spacing: -.055em; }
 .page-heading p { margin: 8px 0 0; color: var(--muted); }
 .count-pill { flex: none; border-radius: 999px; background: var(--surface-2); padding: 8px 12px; font-size: 13px; }
+.hint { color: var(--muted); line-height: 1.5; font-size: 14px; }
+a { color: inherit; }
 
 .filter-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 18px; scrollbar-width: none; }
 .filter-row::-webkit-scrollbar { display: none; }
@@ -88,7 +90,7 @@ button { cursor: pointer; }
 .palette-info h2, .guide-card h2 { margin: 0 0 5px; font-size: 17px; letter-spacing: -.02em; }
 .palette-info p, .guide-card p { margin: 0; color: var(--muted); font-size: 13px; }
 .favorite-button {
-  flex: none; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%;
+  flex: none; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%;
   background: var(--surface); color: var(--ink); font-size: 20px;
 }
 .favorite-button.saved { background: var(--accent); border-color: var(--accent); }
@@ -113,9 +115,11 @@ button { cursor: pointer; }
   display: grid; grid-template-columns: 220px 1fr; min-height: 180px;
   border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: var(--surface);
 }
-.color-card-swatch { height: 100%; }
+.color-card-swatch { height: 100%; min-height: 110px; border: 0; }
+.color-card-swatch:focus-visible { outline: 4px solid var(--ink); outline-offset: -5px; }
 .color-card-body { padding: 22px; display: grid; grid-template-columns: 1fr repeat(3, 70px); gap: 12px; align-items: end; }
-.test-box { height: 68px; border: 1px dashed var(--muted); border-radius: 10px; display: grid; place-items: end center; padding: 5px; color: var(--muted); font-size: 11px; }
+.test-box { min-height: 68px; border: 1px solid var(--line); border-radius: 10px; display: grid; place-items: center; padding: 6px; color: var(--ink); font-size: 12px; cursor: pointer; }
+.test-box input { width: 20px; height: 20px; accent-color: #527220; }
 
 .bottom-nav { display: none; }
 dialog {
@@ -170,7 +174,7 @@ body.dark {
   .palette-colors { height: 104px; }
   .palette-info { min-height: 98px; padding: 12px; }
   .palette-info h2 { font-size: 15px; }
-  .favorite-button { width: 34px; height: 34px; }
+  .favorite-button { width: 44px; height: 44px; }
   .marker-card { min-height: 112px; padding: 12px; }
   .marker-card strong { font-size: 14px; }
   .guide-grid { grid-template-columns: 1fr; }

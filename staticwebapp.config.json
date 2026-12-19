@@ -1,7 +1,7 @@
 {
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/markers.json", "/styles.css", "/app.js", "/sw.js", "/manifest.webmanifest", "/assets/*"]
+    "exclude": ["/markers.json", "/styles.css", "/color-search.js", "/app.js", "/sw.js", "/manifest.webmanifest", "/assets/*"]
   },
   "globalHeaders": {
     "Cache-Control": "no-cache"
