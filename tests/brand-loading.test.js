@@ -122,3 +122,21 @@ test("a current load failure stays visible when a superseded request succeeds", 
   assert.equal(app.run("markers.length"), 0);
   assert.equal(app.run("palettes.length"), 0);
 });
+
+test("obsolete success and error callbacks cannot end the latest loading state", async () => {
+  const app = createApp();
+  app.switchBrand("nukido");
+  app.switchBrand("decotime");
+  app.requests[0].resolve(decotime);
+  await settle();
+  assert.equal(app.run("markers.length"), 0);
+  assert.equal(app.run("palettes.length"), 0);
+  assert.match(app.element("content").innerHTML, /role="status"/);
+  app.requests[1].reject(new Error("Obsolete request"));
+  await settle();
+  assert.match(app.element("content").innerHTML, /role="status"/);
+  app.requests[2].resolve(decotime);
+  await settle();
+  assert.equal(app.run("markers.length"), 300);
+  assert.doesNotMatch(app.element("content").innerHTML, /role="status"/);
+});
