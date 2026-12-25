@@ -25,6 +25,8 @@
           <button class="nav-item" data-view="favorites"><span data-icon>♡</span><span data-i18n="favorites">Favorieten</span></button>
           <button class="nav-item" data-view="connect"><span data-icon>↗</span><span data-i18n="connect">AI-koppeling</span></button>
         </nav>
+        <label class="brand-picker"><span data-i18n="brandLabel">Merk</span>
+          <select id="brandSelect" class="brand-select" aria-label="Merk"></select></label>
         <div class="sidebar-tools">
           <button id="themeButton" class="tool-button" aria-label="Donkere weergave">◐</button>
           <button id="languageButton" class="language-button" aria-label="Change language">EN</button>
@@ -39,6 +41,7 @@
             <input id="searchInput" type="search" autocomplete="off" data-i18n-placeholder="search" placeholder="Zoek nummer, naam of kleur…" />
           </label>
           <div class="topbar-actions">
+            <select id="brandSelectMobile" class="brand-select" aria-label="Merk"></select>
             <button id="themeButtonMobile" class="icon-button" aria-label="Donkere weergave">◐</button>
             <button id="languageButtonMobile" class="language-button" aria-label="Change language">EN</button>
           </div>

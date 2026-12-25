@@ -107,3 +107,11 @@ test("partial searches include results for every matching full subject", () => {
   assert.equal(paletteScore(palettes[2], "strand"), 0);
   assert.ok(paletteScore(palettes[2], "stromend water"));
 });
+
+test("Nukido NK-914 set has 168 unique, valid markers", () => {
+  const nukido = require("../markers-nukido.json");
+  assert.equal(nukido.length, 168);
+  assert.equal(new Set(nukido.map(item => item.code)).size, 168);
+  assert.ok(nukido.every(item => /^#[0-9A-F]{6}$/i.test(item.hex) && item.name && item.family));
+  assert.ok(nukido.some(item => item.code === "CG0.5") && nukido.some(item => item.code === "366"));
+});

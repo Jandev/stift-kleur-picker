@@ -1,5 +1,5 @@
-const CACHE = "decotime-v5";
-const ASSETS = ["./", "./index.html", "./styles.css", "./color-search.js", "./palette-data.js", "./app.js", "./manifest.webmanifest", "./markers.json", "./favicon.svg"];
+const CACHE = "decotime-v6";
+const ASSETS = ["./", "./index.html", "./styles.css", "./color-search.js", "./palette-data.js", "./app.js", "./manifest.webmanifest", "./markers.json", "./markers-nukido.json", "./favicon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));

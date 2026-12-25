@@ -4,7 +4,8 @@ const i18n = {
     favorites: "Favorieten", search: "Zoek nummer, naam of kleur…", all: "Alles", favoritesTitle: "Mijn favorieten",
     palettesTitle: "Kleurenpaletten", markersTitle: "Alle markerkleuren", guidesTitle: "Stijlgidsen",
     cardsTitle: "Kleurkaarten", owned: "In bezit", notOwned: "Niet in bezit", compare: "Vergelijk",
-    source: "Kleurdata", sourceText: "JoyInk-gegevens voor de DecoTime 300-set",
+    source: "Kleurdata", brandLabel: "Merk",
+    nukidoSource: "Kleuren geschat op basis van de kleurenkaart op de doos (Nukido NK-914, 168 kleuren)",
     paletteNote: "Ontwerpsuggestie voor blik, licht en schaduw",
     test: "Test", ownedOnly: "Alleen in bezit", noResults: "Geen kleuren gevonden",
     noFavorites: "Nog geen favorieten", noFavoritesText: "Tik op het hart bij een palet om het hier te bewaren.",
@@ -26,7 +27,8 @@ const i18n = {
     favorites: "Favorites", search: "Search number, name or color…", all: "All", favoritesTitle: "My favorites",
     palettesTitle: "Color palettes", markersTitle: "All marker colors", guidesTitle: "Style guides",
     cardsTitle: "Color cards", owned: "Owned", notOwned: "Not owned", compare: "Compare",
-    source: "Color data", sourceText: "JoyInk data for the DecoTime 300 set",
+    source: "Color data", brandLabel: "Brand",
+    nukidoSource: "Colors estimated from the color chart on the box (Nukido NK-914, 168 colors)",
     paletteNote: "Design suggestion for highlights, midtones and shadows",
     test: "Test", ownedOnly: "Owned only", noResults: "No colors found",
     noFavorites: "No favorites yet", noFavoritesText: "Tap the heart on a palette to save it here.",
@@ -54,6 +56,15 @@ const familyLabels = {
     blacks:"Black", greys:"Gray", whites:"White", neutrals:"Neutral", light:"Light", dark:"Dark" }
 };
 
+const brands = {
+  decotime: { name: "DecoTime 300", file: "markers.json", suffix: "",
+    source: { nl: "JoyInk-gegevens voor de DecoTime 300-set", en: "JoyInk data for the DecoTime 300 set" } },
+  nukido: { name: "Nukido NK-914 (168)", file: "markers-nukido.json", suffix: "-nukido" }
+};
+let brand = brands[localStorage.getItem("brand")] ? localStorage.getItem("brand") : "decotime";
+const storeKey = name => name + brands[brand].suffix;
+const loadSet = name => new Set(JSON.parse(localStorage.getItem(storeKey(name)) || "[]"));
+const saveSet = (name, set) => localStorage.setItem(storeKey(name), JSON.stringify([...set]));
 let markers = [];
 let palettes = [];
 let view = "palettes";
@@ -61,9 +72,9 @@ let language = localStorage.getItem("language") || "nl";
 let familyFilter = "all";
 let searchQuery = "";
 let ownedOnly = false;
-let favorites = new Set(JSON.parse(localStorage.getItem("favorites") || "[]"));
-let owned = new Set(JSON.parse(localStorage.getItem("owned") || "[]"));
-let testedLayers = new Set(JSON.parse(localStorage.getItem("testedLayers") || "[]"));
+let favorites = loadSet("favorites");
+let owned = loadSet("owned");
+let testedLayers = loadSet("testedLayers");
 
 const content = document.getElementById("content");
 const searchInput = document.getElementById("searchInput");
@@ -96,7 +107,7 @@ function setView(next) {
 }
 
 function heading(title, count) {
-  return `<div class="page-heading"><div><h1>${title}</h1><p>${t("sourceText")}</p></div>${count != null ? `<span class="count-pill">${count}</span>` : ""}</div>`;
+  return `<div class="page-heading"><div><h1>${title}</h1><p>${brands[brand].source ? brands[brand].source[language] : t("nukidoSource")}</p></div>${count != null ? `<span class="count-pill">${count}</span>` : ""}</div>`;
 }
 
 function paletteCard(palette) {
@@ -174,7 +185,7 @@ function renderCards() {
   const filtered = markers.filter(m => (!ownedOnly || owned.has(m.code)) && colorSearch.matches(m, searchQuery));
   content.innerHTML = heading(t("cardsTitle"), filtered.length) +
     `<p class="hint">${t("cardsHint")} ${t("digitalHint")}</p>
-    <p><a href="https://joyink.app/api/marker-sets/770/swatch-card?format=pdf&amp;lang=${language}" target="_blank" rel="noopener noreferrer">${t("printCards")} ↗</a></p>` +
+    ${brand === "decotime" ? `<p><a href="https://joyink.app/api/marker-sets/770/swatch-card?format=pdf&amp;lang=${language}" target="_blank" rel="noopener noreferrer">${t("printCards")} ↗</a></p>` : ""}` +
     `<div class="filter-row"><button class="chip ${ownedOnly ? "active" : ""}" data-owned-filter aria-pressed="${ownedOnly}">${t("ownedOnly")}</button></div>` +
     (filtered.length ?
     `<div class="card-list">${filtered.map(m => `<article class="color-card">
@@ -273,7 +284,7 @@ document.addEventListener("click", event => {
   if (favorite) {
     const id = favorite.dataset.favorite;
     favorites.has(id) ? favorites.delete(id) : favorites.add(id);
-    localStorage.setItem("favorites", JSON.stringify([...favorites]));
+    saveSet("favorites", favorites);
     render();
     if (document.getElementById("markerDialog").open) {
       const selected = palettes.find(p => p.id === id);
@@ -293,7 +304,7 @@ document.addEventListener("click", event => {
   if (toggleOwned) {
     const code = toggleOwned.dataset.toggleOwned;
     owned.has(code) ? owned.delete(code) : owned.add(code);
-    localStorage.setItem("owned", JSON.stringify([...owned]));
+    saveSet("owned", owned);
     openMarker(code);
     return;
   }
@@ -319,7 +330,7 @@ document.addEventListener("change", event => {
   if (!event.target.matches("[data-tested]")) return;
   const key = event.target.dataset.tested;
   if (event.target.checked) testedLayers.add(key); else testedLayers.delete(key);
-  localStorage.setItem("testedLayers", JSON.stringify([...testedLayers]));
+  saveSet("testedLayers", testedLayers);
 });
 
 function toggleLanguage() {
@@ -338,11 +349,33 @@ document.getElementById("themeButton").addEventListener("click", toggleTheme);
 document.getElementById("themeButtonMobile").addEventListener("click", toggleTheme);
 if (localStorage.getItem("theme") === "dark") document.body.classList.add("dark");
 
-fetch("markers.json").then(r => r.json()).then(data => {
-  markers = data;
-  palettes = paletteData.makePalettes(markers);
-  render();
+function loadBrand() {
+  return fetch(brands[brand].file).then(r => r.json()).then(data => {
+    markers = data;
+    palettes = paletteData.makePalettes(markers);
+    render();
+  }).catch(() => {
+    content.innerHTML = `<div class="empty"><h2>Data kon niet worden geladen</h2><p>Ververs de pagina.</p></div>`;
+  });
+}
+
+const brandSelects = document.querySelectorAll("#brandSelect, #brandSelectMobile");
+brandSelects.forEach(select => {
+  select.innerHTML = Object.entries(brands).map(([id, b]) => `<option value="${id}">${b.name}</option>`).join("");
+  select.value = brand;
+  select.addEventListener("change", () => {
+    brand = select.value;
+    localStorage.setItem("brand", brand);
+    brandSelects.forEach(s => { s.value = brand; });
+    favorites = loadSet("favorites");
+    owned = loadSet("owned");
+    testedLayers = loadSet("testedLayers");
+    familyFilter = "all";
+    document.getElementById("markerDialog").close();
+    loadBrand();
+  });
+});
+
+loadBrand().then(() => {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-}).catch(() => {
-  content.innerHTML = `<div class="empty"><h2>Data kon niet worden geladen</h2><p>Ververs de pagina.</p></div>`;
 });
