@@ -4,7 +4,7 @@ const i18n = {
     favorites: "Favorieten", search: "Zoek nummer, naam of kleur…", all: "Alles", favoritesTitle: "Mijn favorieten",
     palettesTitle: "Kleurenpaletten", markersTitle: "Alle markerkleuren", guidesTitle: "Stijlgidsen",
     cardsTitle: "Kleurkaarten", owned: "In bezit", notOwned: "Niet in bezit", compare: "Vergelijk",
-    source: "Kleurdata", brandLabel: "Merk",
+    source: "Kleurdata", brandLabel: "Merk", loading: "Kleuren laden…",
     nukidoSource: "Kleuren geschat op basis van de kleurenkaart op de doos (Nukido NK-914, 168 kleuren)",
     paletteNote: "Ontwerpsuggestie voor blik, licht en schaduw",
     test: "Test", ownedOnly: "Alleen in bezit", noResults: "Geen kleuren gevonden",
@@ -27,7 +27,7 @@ const i18n = {
     favorites: "Favorites", search: "Search number, name or color…", all: "All", favoritesTitle: "My favorites",
     palettesTitle: "Color palettes", markersTitle: "All marker colors", guidesTitle: "Style guides",
     cardsTitle: "Color cards", owned: "Owned", notOwned: "Not owned", compare: "Compare",
-    source: "Color data", brandLabel: "Brand",
+    source: "Color data", brandLabel: "Brand", loading: "Loading colors…",
     nukidoSource: "Colors estimated from the color chart on the box (Nukido NK-914, 168 colors)",
     paletteNote: "Design suggestion for highlights, midtones and shadows",
     test: "Test", ownedOnly: "Owned only", noResults: "No colors found",
@@ -67,6 +67,8 @@ const loadSet = name => new Set(JSON.parse(localStorage.getItem(storeKey(name)) 
 const saveSet = (name, set) => localStorage.setItem(storeKey(name), JSON.stringify([...set]));
 let markers = [];
 let palettes = [];
+let loadGeneration = 0;
+let loading = false;
 let view = "palettes";
 let language = localStorage.getItem("language") || "nl";
 let familyFilter = "all";
@@ -234,6 +236,10 @@ function renderConnect() {
 
 function render() {
   applyLanguage();
+  if (loading) {
+    content.innerHTML = `<div class="empty" role="status"><h2>${t("loading")}</h2></div>`;
+    return;
+  }
   if (view === "palettes" || view === "favorites") renderPalettes();
   if (view === "markers") renderMarkers();
   if (view === "guides") renderGuides();
@@ -350,11 +356,21 @@ document.getElementById("themeButtonMobile").addEventListener("click", toggleThe
 if (localStorage.getItem("theme") === "dark") document.body.classList.add("dark");
 
 function loadBrand() {
+  const generation = ++loadGeneration;
+  loading = true;
+  markers = [];
+  palettes = [];
+  document.getElementById("markerDialogContent").innerHTML = "";
+  render();
   return fetch(brands[brand].file).then(r => r.json()).then(data => {
+    if (generation !== loadGeneration) return;
     markers = data;
     palettes = paletteData.makePalettes(markers);
+    loading = false;
     render();
   }).catch(() => {
+    if (generation !== loadGeneration) return;
+    loading = false;
     content.innerHTML = `<div class="empty"><h2>Data kon niet worden geladen</h2><p>Ververs de pagina.</p></div>`;
   });
 }
