@@ -53,6 +53,27 @@ test("pagination and color search return bounded, real results", async () => {
   }
 });
 
+test("brand parameter selects the Nukido set and defaults to DecoTime", async () => {
+  const client = await connectedClient();
+  try {
+    const nukido = require("../generated/markers-nukido.json");
+    const all = await client.callTool({ name: "list_markers", arguments: { brand: "nukido", limit: 1 } });
+    const data = JSON.parse(all.content[0].text);
+    assert.equal(data.brand, "nukido");
+    assert.equal(data.total, 168);
+    const marker = await client.callTool({ name: "get_marker", arguments: { brand: "nukido", code: "CG0.5" } });
+    assert.deepEqual(JSON.parse(marker.content[0].text).marker, nukido.find(item => item.code === "CG0.5"));
+    const palette = await client.callTool({ name: "get_palette", arguments: { brand: "nukido", id: "pastel-1" } });
+    assert.deepEqual(JSON.parse(palette.content[0].text).palette, makePalettes(nukido)[0]);
+    const fallback = await client.callTool({ name: "list_markers", arguments: { limit: 1 } });
+    assert.equal(JSON.parse(fallback.content[0].text).brand, "decotime");
+    const invalid = await client.callTool({ name: "list_markers", arguments: { brand: "other" } });
+    assert.equal(invalid.isError, true);
+  } finally {
+    await client.close();
+  }
+});
+
 test("unknown browser origins are rejected", async () => {
   const request = new Request(endpoint, { headers: { origin: "https://untrusted.example" } });
   const response = process.env.MCP_TEST_URL ? await fetch(request) : await handle(request);
